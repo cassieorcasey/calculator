@@ -51,6 +51,10 @@ class CalcError(Exception):
 
 Token = tuple  # ('num', float) | ('name', str) | ('op', str)
 
+# a pasted or typed superscript (2², 10⁻³) is an exponent, not a digit
+_SUPERSCRIPT = {"⁰": "0", "¹": "1", "²": "2", "³": "3", "⁴": "4",
+                "⁵": "5", "⁶": "6", "⁷": "7", "⁸": "8", "⁹": "9"}
+
 
 def tokenize(text: str) -> list[Token]:
     if len(text) > MAX_LENGTH:
@@ -61,14 +65,30 @@ def tokenize(text: str) -> list[Token]:
         ch = text[i]
         if ch.isspace():
             i += 1
+        elif ch in _SUPERSCRIPT or ch == "⁻":
+            j = i + 1 if ch == "⁻" else i
+            k = j
+            while k < n and text[k] in _SUPERSCRIPT:
+                k += 1
+            if k == j:
+                raise CalcError("syntax")
+            tokens.append(("op", "^"))
+            if ch == "⁻":
+                tokens.append(("op", "-"))
+            tokens.append(("num", float("".join(_SUPERSCRIPT[c] for c in text[j:k]))))
+            i = k
         elif ch.isdigit() or ch == ".":
             j = i
-            while j < n and (text[j].isdigit() or text[j] == "."):
+            while j < n and (text[j].isdigit() or text[j] == ".") and text[j] not in _SUPERSCRIPT:
                 j += 1
             raw = text[i:j]
             if raw.count(".") > 1 or raw == ".":
                 raise CalcError("syntax")
-            tokens.append(("num", float(raw)))
+            try:
+                value = float(raw)  # Arabic-Indic and full-width digits work
+            except ValueError:  # isdigit() is also true for circled digits like ①
+                raise CalcError("syntax") from None
+            tokens.append(("num", value))
             i = j
         elif ch == "π":
             tokens.append(("name", "π"))
@@ -164,13 +184,13 @@ class _Parser:
         return tok is not None and (tok == ("op", "(") or tok[0] == "name")
 
     def unary(self):
-        if self.is_op("-", "+"):
-            op = self.take()[1]
-            self.descend()
-            inner = self.unary()
-            self.depth -= 1
-            return ("neg", inner) if op == "-" else inner
-        return self.power()
+        # a run of signs is read in a loop, so it never counts as nesting: --5 is 5
+        negative = False
+        while self.is_op("-", "+"):
+            if self.take()[1] == "-":
+                negative = not negative
+        node = self.power()
+        return ("neg", node) if negative else node
 
     def power(self):
         base = self.postfix()

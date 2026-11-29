@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import math
+import re
 import statistics
 from decimal import ROUND_HALF_UP, Decimal, localcontext
 
@@ -185,10 +186,11 @@ def _combinatorics(name: str, n_value: float, r_value: float) -> float:
 
 
 def display(v: float) -> str:
-    """At most 12 significant digits: 0.1+0.2 shows 0.3; 1e+20 is written 1e20."""
+    """At most 12 significant digits: 0.1+0.2 shows 0.3; 1e+20 is written 1e20
+    and 1e-07 is written 1e-7."""
     if v == 0:
         return "0"
-    return f"{v:.{SIGNIFICANT_DIGITS}g}".replace("e+", "e")
+    return re.sub(r"e\+?(-?)0*(\d)", r"e\1\2", f"{v:.{SIGNIFICANT_DIGITS}g}")
 
 
 def evaluate(text: str, *, degrees: bool = True, ans: float | None = None) -> dict:

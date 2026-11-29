@@ -22,7 +22,7 @@ Traceback (most recent call last):
 calculator.parser.CalcError: domain
 ```
 
-`evaluate(text, *, degrees=True, ans=None)` returns the result as a float and as a display string with at most 12 significant digits, so `0.1+0.2` shows `0.3` and `10^20` shows `1e20`.
+`evaluate(text, *, degrees=True, ans=None)` returns the result as a float and as a display string with at most 12 significant digits, so `0.1+0.2` shows `0.3`, `10^20` shows `1e20` and `10^-7` shows `1e-7`.
 
 ## Grammar
 
@@ -37,7 +37,7 @@ From the weakest binding to the strongest:
 | 5 | postfix `!` and `%` | `5!` = 120, `50%` = 0.5 |
 | 6 | numbers, `π`/`pi`, `e`, `ans`, brackets, function calls | |
 
-The keypad symbols `×`, `÷`, `−` and `√` mean the same as `*`, `/`, `-` and `sqrt`. Implicit multiplication applies before a bracket, a name or a constant, never before a number, so `2 3` and `π2` are syntax errors. Letters that run together are split into known names, so `esin(30)` means e × sin(30) while `exp(1)` stays one function. Scientific notation such as `1e3` is not accepted: `2e` means 2 × e.
+The keypad symbols `×`, `÷`, `−` and `√` mean the same as `*`, `/`, `-` and `sqrt`. Implicit multiplication applies before a bracket, a name or a constant, never before a number, so `2 3` and `π2` are syntax errors. Letters that run together are split into known names, so `esin(30)` means e × sin(30) while `exp(1)` stays one function. Scientific notation such as `1e3` is not accepted: `2e` means 2 × e. Superscript digits are exponents, so a pasted `2²` is 2^2 and `10⁻³` is 10^-3. A run of signs is collapsed, so `--5` is 5.
 
 ## Functions
 

@@ -34,7 +34,7 @@ def test_postfix_and_symbols():
 @pytest.mark.parametrize(
     "bad",
     ["", "   ", "1+", "2 3", "(1", "1)", "foo(2)", "1,2", "sin 30", "..5", "1..2", "sin()",
-     "1" * 201, "(" * 60 + "1" + ")" * 60, "-" * 60 + "1", "2#3", "π2"],
+     "1" * 201, "(" * 60 + "1" + ")" * 60, "2#3", "π2", "①", "2①"],
 )
 def test_syntax_errors(bad):
     with pytest.raises(CalcError) as e:
@@ -44,3 +44,17 @@ def test_syntax_errors(bad):
 
 def test_deep_but_allowed_nesting():
     assert parse("(" * 40 + "1" + ")" * 40) == ("num", 1.0)
+
+
+def test_long_sign_chains_are_not_nesting():
+    assert parse("-" * 60 + "1") == ("num", 1.0)
+    assert parse("-" * 61 + "1") == ("neg", ("num", 1.0))
+    assert parse("+-+-5") == ("num", 5.0)
+    assert parse("2^--3") == ("bin", "^", ("num", 2.0), ("num", 3.0))
+
+
+def test_superscript_digits_are_exponents():
+    assert parse("2²") == ("bin", "^", ("num", 2.0), ("num", 2.0))
+    assert parse("10⁻³") == ("bin", "^", ("num", 10.0), ("neg", ("num", 3.0)))
+    assert parse("x²".replace("x", "π")) == ("bin", "^", ("const", "pi"), ("num", 2.0))
+    assert parse("3²⁵") == ("bin", "^", ("num", 3.0), ("num", 25.0))

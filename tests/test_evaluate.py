@@ -86,7 +86,8 @@ def test_ans():
 
 def test_scientific_display():
     assert D("10^20") == "1e20"
-    assert D("10^-7") == "1e-07"
+    assert D("10^-7") == "1e-7"
+    assert D("1.5×10^-12") == "1.5e-12"
     assert D("2^0.5") == "1.41421356237"
 
 
@@ -159,3 +160,11 @@ def test_adjacent_names_multiply():
     assert D("eln(e)") == D("e")
     assert D("pie") == D("π×e")
     assert D("exp(1)") == D("e")
+
+
+def test_unusual_digits():
+    assert D("2²") == "4"
+    assert D("2²+1") == "5"
+    assert D("10⁻²") == "0.01"
+    assert D("٣+٤") == "7"  # Arabic-Indic digits still read as numbers
+    assert code_of("①+1") == "syntax"
