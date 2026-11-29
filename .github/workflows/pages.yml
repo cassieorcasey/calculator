@@ -1,0 +1,51 @@
+name: Test and publish the Python core
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run the tests
+        run: |
+          pip install pytest
+          pytest
+      - name: Collect the files the browser loads
+        run: |
+          mkdir -p _site/py/calculator
+          cp calculator/__init__.py calculator/parser.py calculator/evaluate.py _site/py/calculator/
+          cat > _site/index.html <<'EOF'
+          <!doctype html>
+          <meta charset="utf-8">
+          <title>calculator</title>
+          <p>The Python core of <a href="https://github.com/cassieorcasey/calculator">cassieorcasey/calculator</a>, served for Pyodide.</p>
+          EOF
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
