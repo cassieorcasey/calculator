@@ -6,6 +6,7 @@ import math
 import re
 import statistics
 from decimal import ROUND_HALF_UP, Decimal, localcontext
+from fractions import Fraction
 
 from .parser import CalcError, parse
 
@@ -83,7 +84,9 @@ class _Evaluator:
             if b == 0:
                 raise CalcError("domain")
             return _checked(a / b)
-        # '^': math.pow raises ValueError for 0^-1 and (-8)^(1/3), OverflowError for 9^9^9
+        # '^': math.pow raises ValueError for 0^-1, OverflowError for 9^9^9
+        if a < 0 and not b.is_integer():
+            return _checked(_odd_root_power(a, b))
         return _checked(math.pow(a, b))
 
     def postfix(self, op: str, v: float) -> float:
@@ -148,6 +151,16 @@ class _Evaluator:
             x = math.radians(x)
         v = getattr(math, name)(x)
         return 0.0 if abs(v) < TRIG_ZERO * max(1.0, abs(x)) else v
+
+
+def _odd_root_power(a: float, b: float) -> float:
+    """A negative base with a fractional exponent p/q has a real value when q is odd,
+    like Desmos: (-8)^(1/3) = -2, (-8)^(2/3) = 4. Otherwise it is undefined."""
+    f = Fraction(b).limit_denominator(1000)
+    if float(f) != b or f.denominator % 2 == 0:
+        raise CalcError("domain")
+    magnitude = math.pow(-a, b)
+    return -magnitude if f.numerator % 2 else magnitude
 
 
 def _root(n: int, x: float) -> float:

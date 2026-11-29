@@ -49,6 +49,8 @@ The keypad symbols `×`, `÷`, `−` and `√` mean the same as `*`, `/`, `-` an
 | Statistics | `mean(…)`, `stdev(…)` (sample), `stdevp(…)` (population) |
 | Combinatorics | `nPr(n, r)`, `nCr(n, r)`, `n!` |
 
+A negative number raised to a fraction p/q with an odd q has a real result, as in Desmos: `(-8)^(1/3)` is −2 and `(-8)^(2/3)` is 4. With an even q it is an error.
+
 In degrees, multiples of 90° give exact results: `sin(180)` is 0 and `tan(90)` is an error rather than a huge number.
 
 ## Errors
@@ -58,7 +60,7 @@ A calculation that cannot be done raises `CalcError`, whose `code` is one of:
 | Code | Meaning | Examples |
 |---|---|---|
 | `syntax` | incomplete or malformed input, unknown name, wrong number of arguments, more than 200 characters, more than 50 nested levels | `1+`, `foo(2)`, `sin(1,2)` |
-| `domain` | undefined for this input | `1/0`, `√(-1)`, `ln(0)`, `tan(90)`, `2.5!` |
+| `domain` | undefined for this input | `1/0`, `√(-1)`, `ln(0)`, `tan(90)`, `2.5!`, `(-8)^(1/2)` |
 | `too_big` | the result does not fit in a float, or the input is past a limit | `171!`, `9^9^9`, `nCr(1001, 2)` |
 | `no_ans` | `ans` used before any answer exists | `ans+1` |
 

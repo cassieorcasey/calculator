@@ -102,7 +102,6 @@ def test_scientific_display():
         ("asin(2)", "domain"),
         ("2.5!", "domain"),
         ("(-1)!", "domain"),
-        ("(-8)^(1/3)", "domain"),
         ("stdev(1)", "domain"),
         ("root(2,-4)", "domain"),
         ("root(0,4)", "domain"),
@@ -168,3 +167,13 @@ def test_unusual_digits():
     assert D("10⁻²") == "0.01"
     assert D("٣+٤") == "7"  # Arabic-Indic digits still read as numbers
     assert code_of("①+1") == "syntax"
+
+
+def test_odd_roots_of_negative_numbers_are_real():
+    assert D("(-8)^(1/3)") == "-2"
+    assert D("(-8)^(2/3)") == "4"
+    assert D("(-32)^0.2") == "-2"
+    assert D("(-8)^(-1/3)") == "-0.5"
+    assert code_of("(-8)^(1/2)") == "domain"
+    assert code_of("(-1)^0.3") == "domain"
+    assert code_of("(-2)^π") == "domain"
